@@ -93,6 +93,9 @@
   .step h3{font-size:19px;margin-bottom:6px}
   .step p{color:var(--muted)}
   .photo{border-radius:12px;overflow:hidden;background:var(--navy);margin-bottom:14px;aspect-ratio:16/10;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.55);font-size:14px;text-align:center;padding:20px}
+  .photo-img{margin:0 0 14px}
+  .photo-img img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;border-radius:12px;background:var(--navy)}
+  .photo-img figcaption{color:var(--gold);font-weight:600;margin-top:8px;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
   .photo .cap{color:var(--gold);font-weight:600;margin-top:8px;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
   .faq details{border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin-bottom:12px;background:var(--white)}
   .faq summary{font-weight:600;cursor:pointer;list-style:none}
@@ -145,7 +148,7 @@
     <a class="brand" href="https://trustedserver.us"><img src="/favicon.svg" alt="" width="30" height="30">TRUSTED <span>SERVER</span></a>
     <nav>
       <a href="https://trustedserver.us/#how">How it works</a>
-      <!-- Field photos link: restore with the photo section. <a href="https://trustedserver.us/#photos">Field photos</a> -->
+      <a href="#field-photos">Field photos</a>
       <a href="https://trustedserver.us/#check">Check the agent</a>
     </nav>
   </div>
@@ -216,20 +219,19 @@
   </div>
 </section>
 
-<!-- Field photos: hidden until the two selected photos are added to assets/photos/. -->
-<section class="alt" id="field-photos" hidden>
+<section class="alt" id="field-photos">
   <div class="wrap">
     <div class="eyebrow">From the field</div>
     <h2>What documented CT intake looks like.</h2>
-    <p class="sub">These photos are from a real visit to CT Corporation's Plantation intake on September 24, 2026. They show location and time documentation. They are examples of the field record, not a live case feed or proof of a particular client's service.</p>
+    <p class="sub">These photos are from a real visit to CT Corporation's Plantation intake on November 4, 2026. They show location and time documentation. They are examples of the field record, not a live case feed or proof of a particular client's service.</p>
     <div class="cards">
       <div class="card">
-        <div class="photo">[ Photo: entrance to Suite 250 with field time and location overlay ]<div class="cap">At the registered-agent office</div></div>
-        <p>Entrance to Suite 250, with a field time and location overlay.</p>
+        <figure class="photo-img"><img src="assets/photos/ct-building-2026-11-04.webp" width="1200" height="1200" loading="lazy" alt="Entrance of the office building at 1200 S Pine Island Rd, Plantation, with a field overlay showing SPS #1383, the address, GPS coordinates and Wed Nov 04, 2026 3:25 PM."><figcaption>At the registered-agent office</figcaption></figure>
+        <p>The building at 1200 S Pine Island Road, stamped 3:25 PM, with the field time and location overlay.</p>
       </div>
       <div class="card">
-        <div class="photo">[ Photo: intake-area clock photographed on site ]<div class="cap">Time recorded on site</div></div>
-        <p>Intake-area clock photographed during the same visit.</p>
+        <figure class="photo-img"><img src="assets/photos/ct-clock-2026-11-04.webp" width="1200" height="1200" loading="lazy" alt="Wall clock in the intake area reading about 3:27, with a field overlay showing SPS #1383, the address, GPS coordinates and Wed Nov 04, 2026 3:27 PM."><figcaption>Time recorded on site</figcaption></figure>
+        <p>The intake-area clock, photographed two minutes later during the same visit.</p>
       </div>
     </div>
     <p style="color:var(--muted);font-size:14px;margin-top:22px">Assignment-specific photos, recipient details, and returns are shared directly with the authorized client, when appropriate.</p>
