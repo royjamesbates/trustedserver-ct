@@ -111,6 +111,31 @@
     .step{grid-template-columns:1fr}
     nav a{margin-left:14px;font-size:13px}
   }
+  /* Relay status preview */
+  .relay{margin-top:48px;padding-top:40px;border-top:1px solid var(--line)}
+  .relay-title{font-size:clamp(22px,3vw,28px);letter-spacing:-.01em;margin-bottom:10px}
+  .relay-sub{color:var(--muted);font-size:16px;max-width:62ch;margin-bottom:22px}
+  .relay-stage{display:grid;grid-template-columns:201px minmax(0,1fr);align-items:center;gap:20px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px 22px;min-height:290px;overflow:hidden;max-width:640px}
+  .relay-box{position:relative;width:74.6%;aspect-ratio:280/512;justify-self:start}
+  .relay-still,.relay-motion{position:absolute;top:0;bottom:0;height:100%}
+  .relay-still{left:0;width:100%;object-fit:contain}
+  .relay-motion{left:-36.79%;width:173.57%}
+  .relay-status{font-size:20px;font-weight:600;color:var(--navy);display:flex;align-items:center;gap:10px;overflow-wrap:anywhere}
+  .relay-check{display:inline-flex;flex:none}
+  .relay-check[hidden]{display:none}
+  @media (prefers-reduced-motion:no-preference){.relay-check.pop svg{animation:relay-pop .26s cubic-bezier(.3,1.6,.5,1)}}
+  @keyframes relay-pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+  .relay-states{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;max-width:640px}
+  .relay-states button{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:10px 16px;border-radius:8px;border:1px solid #b9c3cf;background:var(--white);color:var(--navy);cursor:pointer}
+  .relay-states button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+  .relay-states button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  @media (max-width:480px){
+    .relay-stage{grid-template-columns:121px minmax(0,1fr);gap:12px;padding:12px;min-height:200px}
+    .relay-status{font-size:17px}
+    .relay-states{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+    .relay-states button{padding:10px 8px}
+  }
+  @media (max-width:360px){.relay-stage{grid-template-columns:107px minmax(0,1fr)}}
 </style>
 <link rel="icon" href="./trusted-server-favicon.svg" type="image/svg+xml">
 </head>
@@ -167,6 +192,26 @@
       <div class="step"><div class="num">01 · EMAIL</div><div><h3>Attach your packet</h3><p>No separate form to fill out, fields to retype, or account to create.</p></div></div>
       <div class="step"><div class="num">02 · WE CONFIRM IT</div><div><h3>Know what we received</h3><p>We enter the assignment and confirm the type of papers, page count, fee, and planned service window. During monitored intake hours, our response target is 15 minutes.</p></div></div>
       <div class="step"><div class="num">03 · SERVICE</div><div><h3>We close the loop</h3><p>We document the field event and send a status update and the appropriate return or affidavit.</p></div></div>
+    </div>
+
+    <!-- Relay status preview: example only, no job data. Files in assets/relay/ -->
+    <div class="relay" id="relay-preview" aria-labelledby="relay-title">
+      <div class="eyebrow">Status updates</div>
+      <h3 class="relay-title" id="relay-title">Relay brings you each update.</h3>
+      <p class="relay-sub">Relay is our status messenger. Every assignment moves through these four steps, and we update you at each one. Roy Bates, SPS #1383, serves the papers in person. Tap a step to preview it. This is an example, not a live job.</p>
+      <div class="relay-stage">
+        <div class="relay-box" aria-hidden="true">
+          <img class="relay-still" src="assets/relay/relay-still.webp" alt="" width="280" height="512" loading="lazy">
+          <div class="relay-motion" hidden></div>
+        </div>
+        <p class="relay-status" role="status"><span class="relay-check" hidden aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="12" r="12" fill="#0f2a44"/><path d="M7 12.5l3.4 3.4 6.6-6.8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="relay-text">Papers received</span></p>
+      </div>
+      <div class="relay-states" aria-label="Example status steps">
+        <button type="button" data-status="received" aria-pressed="true">Papers received</button>
+        <button type="button" data-status="out" aria-pressed="false">Out for service</button>
+        <button type="button" data-status="served" aria-pressed="false">Served</button>
+        <button type="button" data-status="affidavit" aria-pressed="false">Affidavit ready</button>
+      </div>
     </div>
   </div>
 </section>
@@ -239,5 +284,92 @@
     <div class="fine">Independent process server; not affiliated with CT Corporation System. Photos are field documentation examples, not a live case feed.</div>
   </div>
 </footer>
+<script>
+(function () {
+  var root = document.getElementById('relay-preview');
+  if (!root) return;
+  var SEG = { idle: [0, 96], hover: [96, 132], jump: [132, 159], dunk: [159, 193] };
+  var LOOP = { idle: true, hover: true, jump: false, dunk: false };
+  var STATES = {
+    received: { seg: 'idle', text: 'Papers received' },
+    out: { seg: 'hover', text: 'Your process server is out for service' },
+    served: { seg: 'dunk', text: 'Successfully served' },
+    affidavit: { seg: 'jump', text: 'Affidavit ready' }
+  };
+  var CLEAR = 178;                       // frame where the ball clears the net
+  var still = root.querySelector('.relay-still');
+  var motion = root.querySelector('.relay-motion');
+  var text = root.querySelector('.relay-text');
+  var check = root.querySelector('.relay-check');
+  var buttons = root.querySelectorAll('[data-status]');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var anim = null, ready = false, state = 'received', watching = false, loading = false;
+
+  function showCheck() {
+    if (!check.hidden) return;
+    check.hidden = false;
+    check.classList.remove('pop'); void check.offsetWidth; check.classList.add('pop');
+  }
+  function showStill() { still.hidden = false; motion.hidden = true; if (state === 'served') showCheck(); }
+  function play(name) {
+    if (!ready || reduce.matches) return;
+    anim.loop = LOOP[name];
+    anim.playSegments(SEG[name], true);
+  }
+
+  window.setRelayStatus = function (next) {
+    if (!STATES.hasOwnProperty(next) || next === state) return;   // unknown ignored; dunk once per change into Served
+    state = next;
+    text.textContent = STATES[next].text;
+    for (var i = 0; i < buttons.length; i++) buttons[i].setAttribute('aria-pressed', String(buttons[i].getAttribute('data-status') === next));
+    check.hidden = true; watching = false;
+    if (next === 'served') {
+      if (!ready || reduce.matches) { showCheck(); return; }        // no animation: confirm now
+      watching = true;
+    }
+    play(STATES[next].seg);
+  };
+
+  function start() {
+    if (anim || loading || reduce.matches) return;
+    loading = true;
+    var s = document.createElement('script');
+    s.src = 'assets/relay/lottie.min.js';
+    s.onerror = function () { loading = false; showStill(); };
+    s.onload = function () {
+      if (!window.lottie) { showStill(); return; }
+      anim = window.lottie.loadAnimation({ container: motion, renderer: 'svg', loop: true, autoplay: false, path: 'assets/relay/relay.json' });
+      anim.addEventListener('DOMLoaded', function () {
+        ready = true;
+        if (reduce.matches) return;
+        motion.hidden = false; still.hidden = true;
+        play(state === 'out' ? 'hover' : 'idle');                    // a page that loads on Served shows idle + check, no replay
+      });
+      anim.addEventListener('enterFrame', function () {
+        if (watching && anim.firstFrame + anim.currentFrame >= CLEAR) { watching = false; showCheck(); }
+      });
+      anim.addEventListener('complete', function () {
+        if (watching) { watching = false; showCheck(); }
+        if (!anim.loop) { anim.loop = true; anim.playSegments(SEG.idle, true); }
+      });
+      anim.addEventListener('data_failed', function () { ready = false; showStill(); });
+    };
+    document.head.appendChild(s);
+  }
+
+  reduce.addEventListener && reduce.addEventListener('change', function () {
+    if (reduce.matches) { if (anim) anim.pause(); showStill(); }
+    else if (ready) { motion.hidden = false; still.hidden = true; play(state === 'out' ? 'hover' : 'idle'); }
+    else start();
+  });
+  for (var i = 0; i < buttons.length; i++) buttons[i].addEventListener('click', function () { window.setRelayStatus(this.getAttribute('data-status')); });
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      if (entries.some(function (e) { return e.isIntersecting; })) { io.disconnect(); start(); }
+    }, { rootMargin: '300px 0px' });
+    io.observe(root);
+  } else { start(); }
+})();
+</script>
 </body>
 </html>
