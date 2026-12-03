@@ -120,7 +120,7 @@
   .relay-still,.relay-motion{position:absolute;top:0;bottom:0;height:100%}
   .relay-still{left:0;width:100%;object-fit:contain}
   .relay-motion{left:-36.79%;width:173.57%}
-  .relay-status{font-size:20px;font-weight:600;color:var(--navy);display:flex;align-items:center;gap:10px;overflow-wrap:anywhere}
+  .relay-status{font-size:20px;font-weight:600;color:var(--navy);display:flex;align-items:center;gap:10px;overflow-wrap:break-word}
   .relay-check{display:inline-flex;flex:none}
   .relay-check[hidden]{display:none}
   @media (prefers-reduced-motion:no-preference){.relay-check.pop svg{animation:relay-pop .26s cubic-bezier(.3,1.6,.5,1)}}
@@ -135,7 +135,7 @@
     .relay-states{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
     .relay-states button{padding:10px 8px}
   }
-  @media (max-width:360px){.relay-stage{grid-template-columns:107px minmax(0,1fr)}}
+  @media (max-width:360px){.relay-stage{grid-template-columns:107px minmax(0,1fr)}.relay-status{font-size:15px;gap:8px}}
 </style>
 <link rel="icon" href="./trusted-server-favicon.svg" type="image/svg+xml">
 </head>
